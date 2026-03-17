@@ -1,6 +1,7 @@
 export const dummyData = {
   personalInfo: {
     fullName: 'Alex Johnson',
+    jobTitle: 'Senior Frontend Engineer',
     email: 'alex.johnson@email.com',
     phone: '+1 (555) 234-5678',
     address: 'San Francisco, CA 94105',
@@ -64,5 +65,8 @@ export const dummyData = {
   languages: [
     { id: 1, language: 'English', proficiency: 'Native' },
     { id: 2, language: 'Spanish', proficiency: 'Intermediate' },
+  ],
+  customSections: [
+    { id: 1, title: 'Volunteer Work', content: '• Mentor at Code For Good – taught web development to underprivileged youth (2022–Present)' },
   ],
 };

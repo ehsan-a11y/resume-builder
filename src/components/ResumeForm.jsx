@@ -94,6 +94,7 @@ function PersonalInfoSection() {
 
       <div className="grid grid-cols-2 gap-3">
         <Input label="Full Name" value={personalInfo.fullName} onChange={(v) => updatePersonalInfo('fullName', v)} placeholder="John Doe" className="col-span-2" />
+        <Input label="Job Title / Position" value={personalInfo.jobTitle} onChange={(v) => updatePersonalInfo('jobTitle', v)} placeholder="e.g. Senior Software Engineer" className="col-span-2" />
         <Input label="Email" type="email" value={personalInfo.email} onChange={(v) => updatePersonalInfo('email', v)} placeholder="john@email.com" />
         <Input label="Phone" value={personalInfo.phone} onChange={(v) => updatePersonalInfo('phone', v)} placeholder="+1 (555) 000-0000" />
         <Input label="Address" value={personalInfo.address} onChange={(v) => updatePersonalInfo('address', v)} placeholder="City, State" className="col-span-2" />
@@ -382,6 +383,70 @@ function LanguagesSection() {
   );
 }
 
+// ── Custom Sections ──────────────────────────────────────────────────────────
+function CustomSectionsSection() {
+  const { resumeData, updateCustomSections } = useResume();
+  const entries = resumeData.customSections || [];
+
+  const add = () => {
+    updateCustomSections([...entries, { id: Date.now(), title: '', content: '' }]);
+  };
+
+  const remove = (id) => updateCustomSections(entries.filter((e) => e.id !== id));
+
+  const update = (id, field, value) => {
+    updateCustomSections(entries.map((e) => e.id === id ? { ...e, [field]: value } : e));
+  };
+
+  return (
+    <div className="space-y-3">
+      <SectionHeader title="Custom Sections" icon="+" />
+      <p className="text-xs text-gray-400 -mt-1">
+        Add any extra section — Volunteer Work, Publications, Awards, Hobbies, etc.
+      </p>
+
+      {entries.length === 0 && (
+        <div className="text-center py-8 border-2 border-dashed border-gray-200 rounded-xl">
+          <p className="text-3xl mb-2">+</p>
+          <p className="text-sm text-gray-400">No custom sections yet</p>
+          <p className="text-xs text-gray-300 mt-1">Click below to add one</p>
+        </div>
+      )}
+
+      {entries.map((entry, idx) => (
+        <div key={entry.id} className="bg-gray-50 rounded-xl p-3 space-y-2 border border-gray-100">
+          <div className="flex justify-between items-center">
+            <span className="text-xs font-bold text-gray-500">SECTION {idx + 1}</span>
+            <button onClick={() => remove(entry.id)} className="text-red-400 hover:text-red-600 text-xs">
+              Remove
+            </button>
+          </div>
+          <Input
+            label="Section Title"
+            value={entry.title}
+            onChange={(v) => update(entry.id, 'title', v)}
+            placeholder="e.g. Volunteer Work, Awards, Publications"
+          />
+          <Textarea
+            label="Content"
+            value={entry.content}
+            onChange={(v) => update(entry.id, 'content', v)}
+            placeholder="Describe this section... (use bullet points with •)"
+            rows={4}
+          />
+        </div>
+      ))}
+
+      <button
+        onClick={add}
+        className="w-full py-2.5 border-2 border-dashed border-indigo-200 text-indigo-500 text-sm rounded-xl hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition font-medium"
+      >
+        + Add New Section
+      </button>
+    </div>
+  );
+}
+
 // ── Main ResumeForm ──────────────────────────────────────────────────────────
 export default function ResumeForm() {
   const { resetAll, resumeData } = useResume();
@@ -396,7 +461,10 @@ export default function ResumeForm() {
     { id: 'projects',    label: 'Projects',         icon: '🚀' },
     { id: 'certs',       label: 'Certifications',   icon: '🏆' },
     { id: 'languages',   label: 'Languages',        icon: '🌐' },
+    { id: 'custom',      label: 'Add Section',      icon: '+',  isAdd: true },
   ];
+
+  const customSections = resumeData.customSections || [];
 
   // Show a filled dot if the section has data
   const hasDot = {
@@ -408,6 +476,7 @@ export default function ResumeForm() {
     projects:   resumeData.projects.some(p => p.name),
     certs:      resumeData.certifications.some(c => c.name),
     languages:  resumeData.languages.some(l => l.language),
+    custom:     customSections.some(s => s.title),
   };
 
   const loadDummy = () => {
@@ -428,6 +497,32 @@ export default function ResumeForm() {
         <nav className="flex-1 py-2">
           {sections.map((s) => {
             const active = activeSection === s.id;
+
+            // "Add Section" item gets special styling
+            if (s.isAdd) {
+              return (
+                <div key={s.id} className="px-3 pt-2 pb-1">
+                  <div className="border-t border-gray-200 mb-2" />
+                  <button
+                    onClick={() => setActiveSection(s.id)}
+                    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-all duration-150 ${
+                      active
+                        ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200'
+                        : 'text-indigo-500 border border-dashed border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600'
+                    }`}
+                  >
+                    <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold shrink-0">
+                      +
+                    </span>
+                    <span className="text-xs font-semibold flex-1">{s.label}</span>
+                    {hasDot.custom && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              );
+            }
+
             return (
               <button
                 key={s.id}
@@ -438,18 +533,13 @@ export default function ResumeForm() {
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800'
                 }`}
               >
-                {/* Active left border indicator */}
                 {active && (
                   <span className="absolute left-0 top-1 bottom-1 w-0.5 bg-blue-500 rounded-r-full" />
                 )}
-
                 <span className="text-base leading-none">{s.icon}</span>
-
                 <span className={`text-xs font-semibold leading-tight flex-1 ${active ? 'text-blue-700' : ''}`}>
                   {s.label}
                 </span>
-
-                {/* Filled dot if section has content */}
                 {hasDot[s.id] && (
                   <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${active ? 'bg-blue-400' : 'bg-green-400'}`} />
                 )}
@@ -493,6 +583,7 @@ export default function ResumeForm() {
         {activeSection === 'projects'   && <ProjectsSection />}
         {activeSection === 'certs'      && <CertificationsSection />}
         {activeSection === 'languages'  && <LanguagesSection />}
+        {activeSection === 'custom'     && <CustomSectionsSection />}
       </div>
     </div>
   );

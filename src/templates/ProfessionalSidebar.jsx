@@ -8,7 +8,7 @@ function formatDate(dateStr) {
 }
 
 export default function ProfessionalSidebar({ data, variant = 'blue', color = null }) {
-  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages } = data;
+  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages, customSections } = data;
 
   const colors = {
     blue: { sidebar: '#1e3a8a', accent: '#3b82f6', light: '#dbeafe' },
@@ -55,11 +55,13 @@ export default function ProfessionalSidebar({ data, variant = 'blue', color = nu
         </div>
 
         {/* Name in sidebar */}
-        <h1 className="text-center text-base font-bold leading-tight mb-1">
+        <h1 className="text-center text-base font-bold leading-tight mb-0.5">
           {personalInfo.fullName || 'Your Name'}
         </h1>
-        {workExperience?.[0]?.position && (
-          <p className="text-center text-[9px] opacity-70 mb-5">{workExperience[0].position}</p>
+        {(personalInfo.jobTitle || workExperience?.[0]?.position) && (
+          <p className="text-center text-[9px] opacity-80 font-medium mb-5">
+            {personalInfo.jobTitle || workExperience[0].position}
+          </p>
         )}
 
         {/* Contact */}
@@ -226,6 +228,13 @@ export default function ProfessionalSidebar({ data, variant = 'blue', color = nu
             </div>
           </MainSection>
         )}
+
+        {/* Custom Sections */}
+        {customSections?.filter(s => s.title).map((section) => (
+          <MainSection key={section.id} title={section.title}>
+            <div className="text-gray-600 whitespace-pre-line">{section.content}</div>
+          </MainSection>
+        ))}
       </div>
     </div>
   );

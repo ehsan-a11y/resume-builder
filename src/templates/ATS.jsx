@@ -8,7 +8,7 @@ function formatDate(dateStr) {
 }
 
 export default function ATS({ data, variant = 'classic' }) {
-  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages } = data;
+  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages, customSections } = data;
 
   const accentColor = variant === 'minimal' ? '#374151' : '#1a202c';
 
@@ -27,10 +27,13 @@ export default function ATS({ data, variant = 'classic' }) {
     <div className="bg-white font-sans text-gray-900 p-8 text-[11px] leading-relaxed" style={{ minHeight: '1123px' }}>
       {/* Header */}
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold tracking-tight mb-1" style={{ color: accentColor }}>
+        <h1 className="text-2xl font-bold tracking-tight mb-0.5" style={{ color: accentColor }}>
           {personalInfo.fullName || 'Your Name'}
         </h1>
-        <div className="flex flex-wrap justify-center gap-3 text-gray-600 text-[10px]">
+        {personalInfo.jobTitle && (
+          <p className="text-sm font-medium text-gray-600 mb-1">{personalInfo.jobTitle}</p>
+        )}
+        <div className="flex flex-wrap justify-center gap-3 text-gray-500 text-[10px]">
           {personalInfo.email && <span>{personalInfo.email}</span>}
           {personalInfo.phone && <span>| {personalInfo.phone}</span>}
           {personalInfo.address && <span>| {personalInfo.address}</span>}
@@ -151,6 +154,14 @@ export default function ATS({ data, variant = 'classic' }) {
           </p>
         </div>
       )}
+
+      {/* Custom Sections */}
+      {customSections?.filter(s => s.title).map((section) => (
+        <div key={section.id} className="mb-5">
+          <SectionTitle title={section.title} />
+          <div className="text-gray-700 whitespace-pre-line">{section.content}</div>
+        </div>
+      ))}
     </div>
   );
 }

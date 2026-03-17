@@ -8,7 +8,7 @@ function formatDate(dateStr) {
 }
 
 export default function Creative({ data, variant = 'orange' }) {
-  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages } = data;
+  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages, customSections } = data;
 
   const palettes = {
     orange: {
@@ -67,8 +67,10 @@ export default function Creative({ data, variant = 'orange' }) {
             <h1 className="text-2xl font-black leading-tight tracking-tight">
               {personalInfo.fullName || 'Your Name'}
             </h1>
-            {workExperience?.[0]?.position && (
-              <p className="text-sm font-medium opacity-90 mt-0.5">{workExperience[0].position}</p>
+            {(personalInfo.jobTitle || workExperience?.[0]?.position) && (
+              <p className="text-sm font-semibold opacity-95 mt-0.5">
+                {personalInfo.jobTitle || workExperience[0].position}
+              </p>
             )}
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[10px] opacity-85">
               {personalInfo.email && <span>✉ {personalInfo.email}</span>}
@@ -142,6 +144,18 @@ export default function Creative({ data, variant = 'orange' }) {
               </div>
             </Section>
           )}
+
+          {/* Custom Sections */}
+          {customSections?.filter(s => s.title).map((section) => (
+            <Section key={section.id} title={section.title}>
+              <div
+                className="rounded-xl p-3 text-gray-700 whitespace-pre-line"
+                style={{ backgroundColor: p.light }}
+              >
+                {section.content}
+              </div>
+            </Section>
+          ))}
         </div>
 
         {/* Right Sidebar */}

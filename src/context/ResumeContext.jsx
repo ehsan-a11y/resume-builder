@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const defaultResumeData = {
   personalInfo: {
     fullName: '',
+    jobTitle: '',
     email: '',
     phone: '',
     address: '',
@@ -26,6 +27,7 @@ const defaultResumeData = {
   languages: [
     { id: 1, language: '', proficiency: 'Intermediate' }
   ],
+  customSections: [],
 };
 
 const ResumeContext = createContext(null);
@@ -117,6 +119,10 @@ export function ResumeProvider({ children }) {
     setResumeData(prev => ({ ...prev, languages: entries }));
   };
 
+  const updateCustomSections = (entries) => {
+    setResumeData(prev => ({ ...prev, customSections: entries }));
+  };
+
   const resetAll = () => {
     setResumeData(defaultResumeData);
     setSelectedTheme(null);
@@ -142,6 +148,7 @@ export function ResumeProvider({ children }) {
       updateProjects,
       updateCertifications,
       updateLanguages,
+      updateCustomSections,
       resetAll,
     }}>
       {children}

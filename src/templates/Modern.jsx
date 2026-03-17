@@ -8,7 +8,7 @@ function formatDate(dateStr) {
 }
 
 export default function Modern({ data, variant = 'purple' }) {
-  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages } = data;
+  const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages, customSections } = data;
 
   const palettes = {
     purple: { primary: '#7c3aed', light: '#f5f3ff', text: '#5b21b6', dot: '#ddd6fe' },
@@ -55,9 +55,9 @@ export default function Modern({ data, variant = 'purple' }) {
             <h1 className="text-2xl font-bold text-gray-900 leading-tight">
               {personalInfo.fullName || 'Your Name'}
             </h1>
-            {workExperience?.[0]?.position && (
-              <p className="text-sm font-medium mt-0.5" style={{ color: p.primary }}>
-                {workExperience[0].position}
+            {(personalInfo.jobTitle || workExperience?.[0]?.position) && (
+              <p className="text-sm font-semibold mt-0.5" style={{ color: p.primary }}>
+                {personalInfo.jobTitle || workExperience[0].position}
               </p>
             )}
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-gray-600 text-[10px]">
@@ -129,6 +129,15 @@ export default function Modern({ data, variant = 'purple' }) {
               </div>
             </Section>
           )}
+
+          {/* Custom Sections */}
+          {customSections?.filter(s => s.title).map((section) => (
+            <Section key={section.id} title={section.title}>
+              <div className="text-gray-600 whitespace-pre-line pl-4 border-l-2" style={{ borderColor: p.dot }}>
+                {section.content}
+              </div>
+            </Section>
+          ))}
         </div>
 
         {/* Right sidebar */}
