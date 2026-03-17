@@ -1,3 +1,15 @@
+// Color themes available for the Professional template
+export const professionalColorThemes = [
+  { id: 'navy',     name: 'Navy Blue',     sidebar: '#1e3a8a', accent: '#3b82f6', light: '#dbeafe' },
+  { id: 'charcoal', name: 'Charcoal',      sidebar: '#111827', accent: '#9ca3af', light: '#f3f4f6' },
+  { id: 'forest',   name: 'Forest Green',  sidebar: '#14532d', accent: '#16a34a', light: '#dcfce7' },
+  { id: 'teal',     name: 'Deep Teal',     sidebar: '#134e4a', accent: '#0d9488', light: '#ccfbf1' },
+  { id: 'burgundy', name: 'Burgundy',      sidebar: '#7f1d1d', accent: '#dc2626', light: '#fee2e2' },
+  { id: 'purple',   name: 'Royal Purple',  sidebar: '#4c1d95', accent: '#7c3aed', light: '#ede9fe' },
+  { id: 'slate',    name: 'Slate',         sidebar: '#1e293b', accent: '#64748b', light: '#f1f5f9' },
+  { id: 'midnight', name: 'Midnight',      sidebar: '#0f172a', accent: '#38bdf8', light: '#e0f2fe' },
+];
+
 export const templatesByTheme = {
   ats: [
     {

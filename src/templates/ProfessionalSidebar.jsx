@@ -7,14 +7,15 @@ function formatDate(dateStr) {
   return `${months[parseInt(month, 10) - 1]} ${year}`;
 }
 
-export default function ProfessionalSidebar({ data, variant = 'blue' }) {
+export default function ProfessionalSidebar({ data, variant = 'blue', color = null }) {
   const { personalInfo, summary, workExperience, education, skills, projects, certifications, languages } = data;
 
   const colors = {
     blue: { sidebar: '#1e3a8a', accent: '#3b82f6', light: '#dbeafe' },
     dark: { sidebar: '#111827', accent: '#6b7280', light: '#f3f4f6' },
   };
-  const c = colors[variant] || colors.blue;
+  // color prop (from user's theme selection) overrides the variant default
+  const c = color || colors[variant] || colors.blue;
 
   const SidebarSection = ({ title, children }) => (
     <div className="mb-5">

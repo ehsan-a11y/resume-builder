@@ -34,6 +34,7 @@ export function ResumeProvider({ children }) {
   const [step, setStep] = useState(1); // 1: Theme, 2: Template, 3: Builder
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [templateColor, setTemplateColor] = useState(null); // {sidebar, accent, light}
   const [resumeData, setResumeData] = useState(() => {
     try {
       const saved = localStorage.getItem('resumeData');
@@ -57,10 +58,11 @@ export function ResumeProvider({ children }) {
     try {
       const savedMeta = localStorage.getItem('resumeMeta');
       if (savedMeta) {
-        const { step: s, theme, template } = JSON.parse(savedMeta);
+        const { step: s, theme, template, color } = JSON.parse(savedMeta);
         if (s) setStep(s);
         if (theme) setSelectedTheme(theme);
         if (template) setSelectedTemplate(template);
+        if (color) setTemplateColor(color);
       }
     } catch {
       // ignore
@@ -73,11 +75,12 @@ export function ResumeProvider({ children }) {
         step,
         theme: selectedTheme,
         template: selectedTemplate,
+        color: templateColor,
       }));
     } catch {
       // ignore
     }
-  }, [step, selectedTheme, selectedTemplate]);
+  }, [step, selectedTheme, selectedTemplate, templateColor]);
 
   const updatePersonalInfo = (field, value) => {
     setResumeData(prev => ({
@@ -118,6 +121,7 @@ export function ResumeProvider({ children }) {
     setResumeData(defaultResumeData);
     setSelectedTheme(null);
     setSelectedTemplate(null);
+    setTemplateColor(null);
     setStep(1);
     localStorage.removeItem('resumeData');
     localStorage.removeItem('resumeMeta');
@@ -128,6 +132,7 @@ export function ResumeProvider({ children }) {
       step, setStep,
       selectedTheme, setSelectedTheme,
       selectedTemplate, setSelectedTemplate,
+      templateColor, setTemplateColor,
       resumeData,
       updatePersonalInfo,
       updateSummary,

@@ -12,7 +12,7 @@ const templateComponents = {
 };
 
 export default function PreviewPane({ previewRef }) {
-  const { resumeData, selectedTemplate } = useResume();
+  const { resumeData, selectedTemplate, templateColor } = useResume();
 
   if (!selectedTemplate) {
     return (
@@ -47,7 +47,11 @@ export default function PreviewPane({ previewRef }) {
           style={{ width: '794px', minHeight: '1123px' }}
         >
           {TemplateComponent && (
-            <TemplateComponent data={resumeData} variant={selectedTemplate.variant} />
+            <TemplateComponent
+              data={resumeData}
+              variant={selectedTemplate.variant}
+              color={selectedTemplate.component === 'ProfessionalSidebar' ? templateColor : null}
+            />
           )}
         </div>
       </div>

@@ -1,11 +1,25 @@
+import { useEffect } from 'react';
 import { useResume } from '../context/ResumeContext';
-import { templatesByTheme } from '../data/templates';
+import { templatesByTheme, professionalColorThemes } from '../data/templates';
 import TemplateCard from '../components/TemplateCard';
 
 export default function TemplateSelection() {
-  const { selectedTheme, selectedTemplate, setSelectedTemplate, setStep } = useResume();
+  const {
+    selectedTheme,
+    selectedTemplate, setSelectedTemplate,
+    templateColor, setTemplateColor,
+    setStep,
+  } = useResume();
 
   const templates = templatesByTheme[selectedTheme?.id] || [];
+  const isProfessional = selectedTheme?.id === 'professional';
+
+  // Default to first color theme when entering Professional selection
+  useEffect(() => {
+    if (isProfessional && !templateColor) {
+      setTemplateColor(professionalColorThemes[0]);
+    }
+  }, [isProfessional]);
 
   const handleContinue = () => {
     if (selectedTemplate) setStep(3);
@@ -23,9 +37,7 @@ export default function TemplateSelection() {
         </button>
 
         <div className="flex justify-center mb-4">
-          <div
-            className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl bg-gradient-to-br ${selectedTheme?.color} shadow-lg`}
-          >
+          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl bg-gradient-to-br ${selectedTheme?.color} shadow-lg`}>
             {selectedTheme?.icon}
           </div>
         </div>
@@ -33,22 +45,99 @@ export default function TemplateSelection() {
           {selectedTheme?.name} Templates
         </h1>
         <p className="text-gray-500 text-base max-w-md mx-auto">
-          Choose a template design for your resume. You can switch later.
+          {isProfessional
+            ? 'Pick a layout and personalise the sidebar color to match your style.'
+            : 'Choose a template design for your resume. You can switch later.'}
         </p>
       </div>
 
       <div className="text-center mb-6">
-        <span className="text-sm font-semibold uppercase tracking-widest text-gray-400">Step 2 of 3 — Pick a Template</span>
+        <span className="text-sm font-semibold uppercase tracking-widest text-gray-400">
+          Step 2 of 3 — Pick a Template
+        </span>
       </div>
 
-      {/* Template Grid */}
-      <div className="max-w-4xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 gap-6 pb-10">
+      {/* ── Professional: Color Picker ─────────────────────────── */}
+      {isProfessional && (
+        <div className="max-w-4xl mx-auto px-4 mb-8 w-full">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="text-base">🎨</span>
+              <h2 className="font-bold text-gray-800 text-sm">Choose Sidebar Color</h2>
+              {templateColor && (
+                <span
+                  className="ml-auto text-xs font-semibold px-3 py-1 rounded-full text-white"
+                  style={{ backgroundColor: templateColor.sidebar }}
+                >
+                  {templateColor.name}
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-3">
+              {professionalColorThemes.map((ct) => {
+                const isActive = templateColor?.id === ct.id;
+                return (
+                  <button
+                    key={ct.id}
+                    onClick={() => setTemplateColor(ct)}
+                    title={ct.name}
+                    className={`group flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all duration-150 focus:outline-none ${
+                      isActive
+                        ? 'bg-gray-100 ring-2 ring-offset-1 ring-blue-500 scale-105'
+                        : 'hover:bg-gray-50 hover:scale-105'
+                    }`}
+                  >
+                    {/* Color swatch with accent dot */}
+                    <div
+                      className="w-10 h-10 rounded-xl shadow-md relative overflow-hidden"
+                      style={{ backgroundColor: ct.sidebar }}
+                    >
+                      {/* Accent strip at bottom */}
+                      <div
+                        className="absolute bottom-0 left-0 right-0 h-2.5"
+                        style={{ backgroundColor: ct.accent }}
+                      />
+                      {isActive && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="text-white text-sm font-bold drop-shadow">✓</span>
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-[10px] text-gray-600 font-medium leading-tight text-center">
+                      {ct.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Live color preview strip */}
+            {templateColor && (
+              <div className="mt-4 flex items-center gap-3 p-3 rounded-xl" style={{ backgroundColor: templateColor.light }}>
+                <div className="w-8 h-8 rounded-lg shrink-0" style={{ backgroundColor: templateColor.sidebar }} />
+                <div className="flex-1">
+                  <div className="h-2 rounded-full w-32 mb-1" style={{ backgroundColor: templateColor.sidebar + 'cc' }} />
+                  <div className="h-1.5 rounded-full w-20" style={{ backgroundColor: templateColor.accent + '80' }} />
+                </div>
+                <span className="text-xs font-medium" style={{ color: templateColor.sidebar }}>
+                  {templateColor.name} Theme
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Template Cards ─────────────────────────────────────── */}
+      <div className="max-w-4xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 gap-6 pb-10 w-full">
         {templates.map((template) => (
           <TemplateCard
             key={template.id}
             template={template}
             isSelected={selectedTemplate?.id === template.id}
             onSelect={setSelectedTemplate}
+            templateColor={isProfessional ? templateColor : null}
           />
         ))}
       </div>
@@ -64,7 +153,7 @@ export default function TemplateSelection() {
               : 'bg-gray-300 cursor-not-allowed'
           }`}
         >
-          {selectedTemplate ? `Start Building →` : 'Select a template to continue'}
+          {selectedTemplate ? 'Start Building →' : 'Select a template to continue'}
         </button>
       </div>
     </div>
