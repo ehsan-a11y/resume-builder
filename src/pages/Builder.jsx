@@ -106,7 +106,7 @@ export default function Builder() {
         <div
           className={`bg-white border-r border-gray-200 flex flex-col overflow-hidden no-print ${
             mobileView === 'preview' ? 'hidden lg:flex' : 'flex'
-          } w-full lg:w-[380px] shrink-0`}
+          } w-full lg:w-[520px] shrink-0`}
         >
           <ResumeForm />
         </div>

@@ -384,74 +384,115 @@ function LanguagesSection() {
 
 // ── Main ResumeForm ──────────────────────────────────────────────────────────
 export default function ResumeForm() {
-  const { resetAll } = useResume();
+  const { resetAll, resumeData } = useResume();
   const [activeSection, setActiveSection] = useState('personal');
 
   const sections = [
-    { id: 'personal', label: 'Personal', icon: '👤' },
-    { id: 'summary', label: 'Summary', icon: '📝' },
-    { id: 'experience', label: 'Experience', icon: '💼' },
-    { id: 'education', label: 'Education', icon: '🎓' },
-    { id: 'skills', label: 'Skills', icon: '⚡' },
-    { id: 'projects', label: 'Projects', icon: '🚀' },
-    { id: 'certs', label: 'Certs', icon: '🏆' },
-    { id: 'languages', label: 'Languages', icon: '🌐' },
+    { id: 'personal',    label: 'Personal Info',    icon: '👤' },
+    { id: 'summary',     label: 'Summary',          icon: '📝' },
+    { id: 'experience',  label: 'Experience',       icon: '💼' },
+    { id: 'education',   label: 'Education',        icon: '🎓' },
+    { id: 'skills',      label: 'Skills',           icon: '\u26a1' },
+    { id: 'projects',    label: 'Projects',         icon: '🚀' },
+    { id: 'certs',       label: 'Certifications',   icon: '🏆' },
+    { id: 'languages',   label: 'Languages',        icon: '🌐' },
   ];
 
+  // Show a filled dot if the section has data
+  const hasDot = {
+    personal:   !!(resumeData.personalInfo.fullName || resumeData.personalInfo.email),
+    summary:    !!resumeData.summary,
+    experience: resumeData.workExperience.some(e => e.company || e.position),
+    education:  resumeData.education.some(e => e.institution),
+    skills:     resumeData.skills.length > 0,
+    projects:   resumeData.projects.some(p => p.name),
+    certs:      resumeData.certifications.some(c => c.name),
+    languages:  resumeData.languages.some(l => l.language),
+  };
+
   const loadDummy = () => {
-    // This triggers a page reload to apply dummy data
     localStorage.setItem('resumeData', JSON.stringify(dummyData));
     window.location.reload();
   };
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Section Tabs */}
-      <div className="bg-white border-b border-gray-200 overflow-x-auto">
-        <div className="flex min-w-max">
-          {sections.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => setActiveSection(s.id)}
-              className={`flex items-center gap-1.5 px-4 py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                activeSection === s.id
-                  ? 'border-blue-500 text-blue-600 bg-blue-50'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              <span>{s.icon}</span>
-              <span className="hidden sm:inline">{s.label}</span>
-            </button>
-          ))}
+    <div className="flex h-full overflow-hidden">
+
+      {/* ── Left Side Navigation ── */}
+      <div className="w-44 shrink-0 bg-gray-50 border-r border-gray-200 flex flex-col overflow-y-auto">
+        {/* Brand */}
+        <div className="px-4 pt-4 pb-3 border-b border-gray-200">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Sections</p>
+        </div>
+
+        <nav className="flex-1 py-2">
+          {sections.map((s) => {
+            const active = activeSection === s.id;
+            return (
+              <button
+                key={s.id}
+                onClick={() => setActiveSection(s.id)}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-all duration-150 relative group ${
+                  active
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800'
+                }`}
+              >
+                {/* Active left border indicator */}
+                {active && (
+                  <span className="absolute left-0 top-1 bottom-1 w-0.5 bg-blue-500 rounded-r-full" />
+                )}
+
+                <span className="text-base leading-none">{s.icon}</span>
+
+                <span className={`text-xs font-semibold leading-tight flex-1 ${active ? 'text-blue-700' : ''}`}>
+                  {s.label}
+                </span>
+
+                {/* Filled dot if section has content */}
+                {hasDot[s.id] && (
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${active ? 'bg-blue-400' : 'bg-green-400'}`} />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Bottom actions */}
+        <div className="border-t border-gray-200 p-3 space-y-2">
+          <button
+            onClick={loadDummy}
+            className="w-full py-2 text-[11px] text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-100 transition font-medium"
+          >
+            📋 Sample Data
+          </button>
+          <button
+            onClick={() => { if (confirm('Reset all data?')) resetAll(); }}
+            className="w-full py-2 text-[11px] text-red-500 border border-red-200 rounded-lg hover:bg-red-50 transition font-medium"
+          >
+            🗑 Clear All
+          </button>
         </div>
       </div>
 
-      {/* Form Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {activeSection === 'personal' && <PersonalInfoSection />}
-        {activeSection === 'summary' && <SummarySection />}
-        {activeSection === 'experience' && <WorkExperienceSection />}
-        {activeSection === 'education' && <EducationSection />}
-        {activeSection === 'skills' && <SkillsSection />}
-        {activeSection === 'projects' && <ProjectsSection />}
-        {activeSection === 'certs' && <CertificationsSection />}
-        {activeSection === 'languages' && <LanguagesSection />}
-      </div>
+      {/* ── Right Form Content ── */}
+      <div className="flex-1 overflow-y-auto p-5 bg-white">
+        {/* Section heading */}
+        <div className="flex items-center gap-2 mb-5 pb-3 border-b border-gray-100">
+          <span className="text-xl">{sections.find(s => s.id === activeSection)?.icon}</span>
+          <h2 className="text-base font-bold text-gray-800">
+            {sections.find(s => s.id === activeSection)?.label}
+          </h2>
+        </div>
 
-      {/* Bottom Actions */}
-      <div className="border-t border-gray-200 p-3 bg-gray-50 flex gap-2">
-        <button
-          onClick={loadDummy}
-          className="flex-1 py-2 text-xs text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-100 transition font-medium"
-        >
-          📋 Load Sample Data
-        </button>
-        <button
-          onClick={() => { if (confirm('Reset all data?')) resetAll(); }}
-          className="flex-1 py-2 text-xs text-red-500 border border-red-200 rounded-lg hover:bg-red-50 transition font-medium"
-        >
-          🗑 Clear All
-        </button>
+        {activeSection === 'personal'   && <PersonalInfoSection />}
+        {activeSection === 'summary'    && <SummarySection />}
+        {activeSection === 'experience' && <WorkExperienceSection />}
+        {activeSection === 'education'  && <EducationSection />}
+        {activeSection === 'skills'     && <SkillsSection />}
+        {activeSection === 'projects'   && <ProjectsSection />}
+        {activeSection === 'certs'      && <CertificationsSection />}
+        {activeSection === 'languages'  && <LanguagesSection />}
       </div>
     </div>
   );
